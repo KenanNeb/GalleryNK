@@ -2,6 +2,8 @@ using System; using System.Collections.Generic; using System.Drawing; using Syst
 static class Drive {
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string c,string t);
  [DllImport("user32.dll")] static extern IntPtr PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+ delegate bool EP(IntPtr h,IntPtr l); [DllImport("user32.dll")] static extern bool EnumWindows(EP p,IntPtr l); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint p); [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,System.Text.StringBuilder b,int n);
+ static void Wins(){ EnumWindows((h,l)=>{ if(IsWindowVisible(h)){ uint p; GetWindowThreadProcessId(h,out p); var n=System.Diagnostics.Process.GetProcessById((int)p).ProcessName; if(n=="Drive"||n=="GalleryNK"){ var b=new System.Text.StringBuilder(200); GetWindowText(h,b,200); Say("  window "+n+" '"+b+"'"); } } return true; },IntPtr.Zero); }
  const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
  static int fails; static Window w; static Type T; static string shots;
  static void Say(string s){ Console.WriteLine(s); Console.Out.Flush(); }
@@ -33,6 +35,6 @@ static class Drive {
   T.GetMethod("SaveSettings",F).Invoke(w,null); Check((int)set["TimerSeconds"]==90&&(string)set["SlideShowFolder"]==pics,"settings saved");
   new Thread(()=>{ for(int i=0;i<100;i++){ Thread.Sleep(100); var h=FindWindow(null,"Wipe Settings and Restart"); if(h!=IntPtr.Zero){ Thread.Sleep(300); Shot("wipe"); PostMessage(h,0x111,(IntPtr)6,IntPtr.Zero); return; } } Say("FAIL no question shown"); }){IsBackground=true}.Start();
   Call("NotifyWipeCode",null); Pump(2500); Check((string)set["SlideShowFolder"]!=pics&&(int)set["TimerSeconds"]!=90,"settings wiped: timer "+set["TimerSeconds"]+" folder '"+set["SlideShowFolder"]+"'");
-  Check(!w.IsVisible,"old window closed"); var ps=System.Diagnostics.Process.GetProcessesByName("GalleryNK"); Check(ps.Length==1,"program started again"); Shot("restarted"); foreach(var p in ps) p.Kill();
+  Check(!w.IsVisible,"old window closed"); var ps=System.Diagnostics.Process.GetProcessesByName("GalleryNK"); Check(ps.Length==1,"program started again"); Wins(); Shot("restarted"); Pump(5000); Say("5 s later"); Wins(); Shot("later"); foreach(var p in ps) p.Kill();
  }
 }
