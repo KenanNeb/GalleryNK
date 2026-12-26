@@ -7,7 +7,7 @@ static class Drive {
  static void Say(string s){ Console.WriteLine(s); Console.Out.Flush(); }
  static void Check(bool ok,string s){ if(!ok) fails++; Say((ok?"PASS ":"FAIL ")+s); }
  static object G(string n){ return T.GetField(n,F).GetValue(w); }
- static void Call(string n,object s){ T.GetMethod(n,F).Invoke(w,new object[]{s,EventArgs.Empty}); }
+ static void Call(string n,object s){ w.Dispatcher.BeginInvoke(new Action(()=>T.GetMethod(n,F).Invoke(w,new object[]{s,EventArgs.Empty}))); }
  static void Pump(int ms){ var f=new DispatcherFrame(); var t=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(ms)}; t.Tick+=(s,e)=>{t.Stop();f.Continue=false;}; t.Start(); Dispatcher.PushFrame(f); }
  static void Shot(string n){ var b=WF.Screen.PrimaryScreen.Bounds; using(var m=new Bitmap(b.Width,b.Height)) using(var g=Graphics.FromImage(m)){ g.CopyFromScreen(0,0,0,0,m.Size); m.Save(Path.Combine(shots,n+".png")); } }
  [STAThread] static int Main(string[] a){
