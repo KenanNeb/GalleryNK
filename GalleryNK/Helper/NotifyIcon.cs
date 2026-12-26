@@ -13,6 +13,9 @@ namespace GalleryNK
     {
         public ContextMenu NotifyMenu;
 
+        // Ayarlar silinibsə, bağlananda köhnələri yenidən yazılmasın
+        bool settingsWiped = false;
+
         public NotifyIcon NIcon;
         private async void NotifyNextCode(object sender, EventArgs e)
         {
@@ -20,7 +23,7 @@ namespace GalleryNK
         }
         private async void NotifyPrevCode(object sender, EventArgs e)
         {
-            await DisplayGetNextImage(1);
+            await DisplayGetNextImage(-1);
         }
         private async void NotifyDeleteCode(object sender, EventArgs e)
         {
@@ -51,9 +54,34 @@ namespace GalleryNK
         }
         private void NotifyFullScreenPickCode(object sender, EventArgs e)
         {
+            if (MoveToPickedScreen(sender))
+            {
+                GoFullScreen();
+            }
         }
         private void NotifyNormalPickCode(object sender, EventArgs e)
         {
+            MoveToPickedScreen(sender);
+        }
+        // Menyuda seçilən monitora adi pəncərə kimi keçir
+        private bool MoveToPickedScreen(object sender)
+        {
+            string name = (sender as MenuItem)?.Name;
+            Screen screen = Array.Find(Screen.AllScreens, s => s.DeviceName == name);
+            if (screen == null)
+            {
+                topTextBoxClass.messageDisplayStart("Monitor not found: " + name, 5);
+                return false;
+            }
+            if (isMinimized)
+            {
+                Show();
+                isMinimized = false;
+            }
+            LeaveFullScreen(false);
+            MoveWindowToScreen(screen);
+            Activate();
+            return true;
         }
         private async void NotifyRandomizeCode(object sender, EventArgs e)
         {
@@ -70,6 +98,17 @@ namespace GalleryNK
         }
         private void NotifyWipeCode(object sender, EventArgs e)
         {
+            var answer = MessageBox.Show("All settings will be reset and the program will restart. Your pictures are not touched.",
+                "Wipe Settings and Restart", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes)
+            {
+                return;
+            }
+            Properties.Settings.Default.Reset();
+            Properties.Settings.Default.Save();
+            settingsWiped = true;
+            System.Diagnostics.Process.Start(System.Reflection.Assembly.GetExecutingAssembly().Location);
+            Close();
         }
         private void NotifyExitCode(object sender, EventArgs e)
         {
@@ -84,7 +123,7 @@ namespace GalleryNK
             Stream IconStream = System.Windows.Application.GetResourceStream(cdico).Stream;
             NIcon.Icon = new Icon(IconStream);
 
-            NIcon.Text = "JRG's SlideShow WPF";
+            NIcon.Text = "GalleryNK";
             NIcon.Visible = true;
             NIcon.MouseClick += new MouseEventHandler(NotifyIconShowWindow);
             BuildNotify();

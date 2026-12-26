@@ -54,14 +54,17 @@ namespace GalleryNK
                 oldWidth = (int)Width;
                 oldTop = (int)Top;
                 oldLeft = (int)Left;
-                Matrix matrix;
+                Matrix matrix = Matrix.Identity;
+                var screenBounds = Screen.FromHandle(thisHandle).Bounds;
                 if (PSource != null)
                 {
                     matrix = PSource.CompositionTarget.TransformToDevice;                     
                     Height = (int)(ScreenMaxHeight / matrix.M11);
                     Width = (int)(ScreenMaxWidth / matrix.M22);
                 }                                
-                Top = Left = 0;                
+                // İkinci monitorda da tam ekran həmin monitorda açılır
+                Left = screenBounds.Left / matrix.M11;
+                Top = screenBounds.Top / matrix.M22;
                 isMaximized = true;
                 Activate();
                 if (dispatcherPlaying.IsEnabled)
@@ -95,6 +98,19 @@ namespace GalleryNK
                 SetDisplayMode();
             }
             Interlocked.Exchange(ref inScreenChange, 0);
+        }
+        private void MoveWindowToScreen(Screen screen)
+        {
+            Matrix matrix = PSource != null ? PSource.CompositionTarget.TransformToDevice : Matrix.Identity;
+            double areaLeft = screen.WorkingArea.Left / matrix.M11;
+            double areaTop = screen.WorkingArea.Top / matrix.M22;
+            double areaWidth = screen.WorkingArea.Width / matrix.M11;
+            double areaHeight = screen.WorkingArea.Height / matrix.M22;
+
+            Width = Math.Min(Width, areaWidth);
+            Height = Math.Min(Height, areaHeight);
+            Left = areaLeft + (areaWidth - Width) / 2;
+            Top = areaTop + (areaHeight - Height) / 2;
         }
         private void ToggleMaximize()
         {

@@ -52,7 +52,7 @@ namespace GalleryNK
                 Properties.Settings.Default.SlideShowFolder = SlideShowDirectory;
             }
             Properties.Settings.Default.PrivateMode = PrivateModeCheckBox.IsChecked;
-            Properties.Settings.Default.TimerSeconds = dispatcherPlaying.Interval.Seconds;
+            Properties.Settings.Default.TimerSeconds = (int)dispatcherPlaying.Interval.TotalSeconds;
             Properties.Settings.Default.AllowSleepPaused = AllowSleepPausedXaml.IsChecked;
             Properties.Settings.Default.AllowSleepPlay = AllowSleepPlayingXaml.IsChecked;
             Properties.Settings.Default.AllowSleepFull = AllowSleepFullScreenXaml.IsChecked;

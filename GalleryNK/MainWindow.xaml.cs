@@ -451,7 +451,6 @@ namespace GalleryNK
         {
             if (AllowMonitorSleepPlaying && dispatcherPlaying.IsEnabled)
             {
-                MessageBox.Show("Display sleep Playing.", "Play", MessageBoxButton.OK, MessageBoxImage.Exclamation);
                 SetThreadExecutionState(EXECUTION_STATE.ES_CONTINUOUS);
                 LastDisplayMode = 0;
                 return;
@@ -480,7 +479,7 @@ namespace GalleryNK
             {
                 await Task.Delay(1);
             }
-            if (Starting == false)
+            if (Starting == false && settingsWiped == false)
             {
                 SaveSettings();
             }                        

@@ -47,10 +47,6 @@ namespace GalleryNK
             }
             Interlocked.Exchange(ref OneInt, 0);
         }
-        private void PrivateModeClick(object sender, RoutedEventArgs e)
-        {
-
-        }
         private async void ContextMenuOpenFolder(object sender, RoutedEventArgs e)
         {
             await OpenDirCheckCancel();
@@ -384,16 +380,14 @@ namespace GalleryNK
                 ResizeMode = ResizeMode.NoResize,
             };
 
-            SlideShowTimerWindow.TimerTextBox.Text = dispatcherPlaying.Interval.Seconds.ToString();
+            SlideShowTimerWindow.TimerTextBox.Text = ((int)dispatcherPlaying.Interval.TotalSeconds).ToString();
             SlideShowTimerWindow.ShowDialog();
 
-            int i = int.Parse(SlideShowTimerWindow.TimerTextBox.Text);
-            int c = 0;
-            if (i == 0)
+            // Xana boşdursa və ya ədəd deyilsə, əvvəlki vaxt qalır
+            if (int.TryParse(SlideShowTimerWindow.TimerTextBox.Text, out int i) && i >= 0 && i <= 86400)
             {
-                c++;
+                dispatcherPlaying.Interval = new TimeSpan(0, 0, 0, i, i == 0 ? 1 : 0);
             }
-            dispatcherPlaying.Interval = new TimeSpan(0, 0, 0, i, c);
 
             Activate();
 
