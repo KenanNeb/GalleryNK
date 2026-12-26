@@ -2,6 +2,11 @@
 $pics="$env:TEMP\pics"; mkdir -Force $pics|Out-Null; 1..5|%{ $m=New-Object Drawing.Bitmap 400,300; $g=[Drawing.Graphics]::FromImage($m); $g.Clear([Drawing.Color]::FromArgb(40*$_,100,200)); $g.DrawString("$_",(New-Object Drawing.Font 'Arial',90),[Drawing.Brushes]::White,120,60); $m.Save("$pics\$_.png"); $g.Dispose(); $m.Dispose() }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $dir=(gi GalleryNK/bin/Release).FullName; $asm=[Reflection.Assembly]::LoadFrom("$dir\GalleryNK.exe")
+Add-Type @"
+using System; using System.IO; using System.Reflection;
+public static class R { public static string Dir; public static void On(){ AppDomain.CurrentDomain.AssemblyResolve += (s,e) => { var n=new AssemblyName(e.Name).Name; foreach(var a in AppDomain.CurrentDomain.GetAssemblies()) if(a.GetName().Name==n) return a; foreach(var x in new[]{".dll",".exe"}){ var p=Path.Combine(Dir,n+x); if(File.Exists(p)) return Assembly.LoadFrom(p);} return null; }; } }
+"@
+[R]::Dir=$dir; [R]::On(); [System.Windows.Application]::ResourceAssembly=$asm
 $F=[Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
 $set=$asm.GetType('GalleryNK.Properties.Settings').GetProperty('Default',$F).GetValue($null,$null); $set['SlideShowFolder']=$pics; $set['Randomize']=$false; $set['TimerSeconds']=90
 $app=[Activator]::CreateInstance($asm.GetType('GalleryNK.App')); $app.InitializeComponent(); $app.ShutdownMode='OnExplicitShutdown'
