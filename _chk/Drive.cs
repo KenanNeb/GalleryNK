@@ -10,11 +10,13 @@ static class Drive {
  static void Call(string n,object s){ T.GetMethod(n,F).Invoke(w,new object[]{s,EventArgs.Empty}); }
  static void Pump(int ms){ var f=new DispatcherFrame(); var t=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(ms)}; t.Tick+=(s,e)=>{t.Stop();f.Continue=false;}; t.Start(); Dispatcher.PushFrame(f); }
  static void Shot(string n){ var b=WF.Screen.PrimaryScreen.Bounds; using(var m=new Bitmap(b.Width,b.Height)) using(var g=Graphics.FromImage(m)){ g.CopyFromScreen(0,0,0,0,m.Size); m.Save(Path.Combine(shots,n+".png")); } }
- [STAThread] static int Main(string[] a){ shots=a[0]; string pics=a[1];
+ [STAThread] static int Main(string[] a){
+  var su=new AppDomainSetup{ApplicationBase=AppDomain.CurrentDomain.BaseDirectory,ConfigurationFile=AppDomain.CurrentDomain.SetupInformation.ConfigurationFile};
+  var d=AppDomain.CreateDomain("t",null,su); d.SetData("a0",a[0]); d.SetData("a1",a[1]); d.DoCallBack(Inner); return 0; }
+ static void Inner(){ shots=(string)AppDomain.CurrentDomain.GetData("a0"); string pics=(string)AppDomain.CurrentDomain.GetData("a1");
   AppDomain.CurrentDomain.UnhandledException+=(s,e)=>{ Say("CRASH "+e.ExceptionObject); };
-  AppDomain.CurrentDomain.ProcessExit+=(s,e)=>{ Say("process exit"); };
   try{ Run(pics); }catch(Exception e){ Say("FAIL exception "+e); fails++; }
-  Say("RESULT failures="+fails); return 0; }
+  Say("RESULT failures="+fails); }
  static void Run(string pics){
   var asm=Assembly.Load("GalleryNK"); Application.ResourceAssembly=asm;
   var set=(System.Configuration.ApplicationSettingsBase)asm.GetType("GalleryNK.Properties.Settings").GetProperty("Default",F).GetValue(null,null);
